@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Philosophy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Sans JP', sans-serif;
+    overflow: hidden;
+  }
+
+  .banner {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 48px;
+    overflow: hidden;
+  }
+
+  /* 背景アニメーション */
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+
+  .orb1 {
+    width: 400px; height: 400px;
+    top: -100px; right: -100px;
+    animation-delay: 0s;
+  }
+
+  .orb2 {
+    width: 300px; height: 300px;
+    bottom: -80px; left: -80px;
+    animation-delay: -4s;
+  }
+
+  .orb3 {
+    width: 200px; height: 200px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation-delay: -8s;
+  }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(30px, -20px) scale(1.1); }
+  }
+
+  /* グリッドライン */
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* コンテンツ */
+  .content {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    width: 100%;
+    animation: fadeIn 1s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .day-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 28px;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .quote-jp {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    font-size: clamp(16px, 3vw, 22px);
+    color: rgba(255,255,255,0.95);
+    line-height: 1.8;
+    margin-bottom: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .quote-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(13px, 2vw, 16px);
+    color: rgba(255,255,255,0.45);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .quote-orig {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(11px, 1.5vw, 13px);
+    color: rgba(255,255,255,0.25);
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+  }
+
+  .philosopher {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(11px, 1.8vw, 13px);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="banner" id="banner">
+  <div class="bg">
+    <div class="grid"></div>
+    <div class="bg-orb orb1" id="orb1"></div>
+    <div class="bg-orb orb2" id="orb2"></div>
+    <div class="bg-orb orb3" id="orb3"></div>
+  </div>
+  <div class="content">
+    <div class="day-label" id="day-label"></div>
+    <div class="quote-jp" id="quote-jp"></div>
+    <div class="quote-en" id="quote-en"></div>
+    <div class="quote-orig" id="quote-orig"></div>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="philosopher" id="philosopher"></div>
+      <div class="divider-line"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const quotes = [
+  { jp:"私は思う、ゆえに私は在る。", en:"I think, therefore I am.", orig:"Cogito, ergo sum.", phil:"René Descartes", color:"#7F77DD" },
+  { jp:"実存は本質に先立つ。", en:"Existence precedes essence.", orig:"L'existence précède l'essence.", phil:"Jean-Paul Sartre", color:"#1D9E75" },
+  { jp:"神は死んだ。そして我々が神を殺した。", en:"God is dead. And we have killed him.", orig:"Gott ist tot. Wir haben ihn getötet.", phil:"Friedrich Nietzsche", color:"#D85A30" },
+  { jp:"不条理を直視しながら生きること、それが誠実さだ。", en:"One must imagine Sisyphus happy.", orig:"Il faut imaginer Sisyphe heureux.", phil:"Albert Camus", color:"#185FA5" },
+  { jp:"自由とは、選択する運命のことである。", en:"We are condemned to be free.", orig:"Nous sommes condamnés à être libres.", phil:"Jean-Paul Sartre", color:"#1D9E75" },
+  { jp:"汝自身を知れ。", en:"Know thyself.", orig:"Γνῶθι σεαυτόν.", phil:"Socrates", color:"#EF9F27" },
+  { jp:"他者は地獄だ。", en:"Hell is other people.", orig:"L'enfer, c'est les autres.", phil:"Jean-Paul Sartre", color:"#A32D2D" },
+  { jp:"人間は考える葦である。", en:"Man is but a reed, the most feeble in nature.", orig:"L'homme n'est qu'un roseau.", phil:"Blaise Pascal", color:"#7F77DD" },
+  { jp:"道は歩むことによって開かれる。", en:"The path is made by walking.", orig:"Se hace camino al andar.", phil:"Antonio Machado", color:"#1D9E75" },
+  { jp:"自分自身であれ。他の誰かの役はすでに埋まっている。", en:"Be yourself; everyone else is already taken.", orig:"", phil:"Oscar Wilde", color:"#D4537E" },
+  { jp:"超人とは、自らを超えようとする者のことだ。", en:"Man must be surpassed.", orig:"Der Mensch ist etwas, das überwunden werden soll.", phil:"Friedrich Nietzsche", color:"#D85A30" },
+  { jp:"われわれは自分が考えるような人間になる。", en:"We become what we think about.", orig:"", phil:"Earl Nightingale", color:"#185FA5" },
+  { jp:"生きることは苦しむことであり、生き延びることは苦しみの中に意味を見出すことだ。", en:"To live is to suffer, to survive is to find some meaning in the suffering.", orig:"", phil:"Friedrich Nietzsche", color:"#D85A30" },
+  { jp:"哲学することは死ぬことを学ぶことだ。", en:"To philosophize is to learn how to die.", orig:"Philosopher, c'est apprendre à mourir.", phil:"Michel de Montaigne", color:"#7F77DD" },
+  { jp:"真実はいつも逆説的だ。", en:"The truth is rarely pure and never simple.", orig:"", phil:"Oscar Wilde", color:"#D4537E" },
+  { jp:"愛するとは、相手の中に神を見ることだ。", en:"To love is to see the divine in the other.", orig:"", phil:"Dostoevsky", color:"#EF9F27" },
+  { jp:"無知の知こそが最大の知恵だ。", en:"The only true wisdom is in knowing you know nothing.", orig:"", phil:"Socrates", color:"#EF9F27" },
+  { jp:"幸福とは、自分の運命を愛することだ。", en:"Amor fati — love your fate.", orig:"Amor fati.", phil:"Friedrich Nietzsche", color:"#D85A30" },
+  { jp:"時間は川のようなもので、出来事の激流だ。", en:"Time is a river of vanishing moments.", orig:"", phil:"Marcus Aurelius", color:"#185FA5" },
+  { jp:"怒りは一文字の字と同じく、書くのは易しく消すのは難しい。", en:"Holding on to anger is like grasping a hot coal.", orig:"", phil:"Buddha", color:"#1D9E75" },
+  { jp:"美しいものはすべて難しい。", en:"All beautiful things are difficult.", orig:"Omnia praeclara rara.", phil:"Spinoza", color:"#7F77DD" },
+  { jp:"人は自由の刑に処されている。", en:"Man is condemned to be free.", orig:"L'homme est condamné à être libre.", phil:"Jean-Paul Sartre", color:"#1D9E75" },
+  { jp:"善く生きることと、善く行動することと、善く在ることは同一だ。", en:"To live well is to act well.", orig:"", phil:"Aristotle", color:"#EF9F27" },
+  { jp:"精神の自由こそ、最高の財産だ。", en:"The highest form of wealth is freedom of mind.", orig:"", phil:"Epictetus", color:"#185FA5" },
+  { jp:"知識は力だ。", en:"Knowledge is power.", orig:"Scientia potentia est.", phil:"Francis Bacon", color:"#7F77DD" },
+  { jp:"私が知っているのは、私が何も知らないということだ。", en:"I know that I know nothing.", orig:"", phil:"Socrates", color:"#EF9F27" },
+  { jp:"運命を愛せよ。それがあなたの薬だ。", en:"Love your fate, that is your lot.", orig:"", phil:"Friedrich Nietzsche", color:"#D85A30" },
+  { jp:"孤独は、自分自身と共にいることができる者だけに与えられる贅沢だ。", en:"Loneliness is the poverty of self; solitude is the richness of self.", orig:"", phil:"May Sarton", color:"#D4537E" },
+  { jp:"人は変わることができる。それが希望だ。", en:"Man can alter his life by altering his thinking.", orig:"", phil:"William James", color:"#185FA5" },
+  { jp:"疑うことは、知ることへの第一歩だ。", en:"Doubt is the beginning of wisdom.", orig:"", phil:"René Descartes", color:"#7F77DD" },
+  { jp:"生きることの意味を問うな。生きることで答えよ。", en:"Don't ask what life means. Answer it with your life.", orig:"", phil:"Viktor Frankl", color:"#1D9E75" },
+  { jp:"私たちは自分の思考の産物だ。", en:"We are what we think.", orig:"", phil:"Buddha", color:"#EF9F27" },
+  { jp:"勇気とは、恐れがないことではなく、恐れに打ち勝つことだ。", en:"Courage is not the absence of fear, but the triumph over it.", orig:"", phil:"Nelson Mandela", color:"#185FA5" },
+  { jp:"すべての偉大な思想家は最初は異端者だった。", en:"Every great thinker was first a heretic.", orig:"", phil:"Elbert Hubbard", color:"#D85A30" },
+  { jp:"美しい質問が美しい答えを生む。", en:"A beautiful question begets a beautiful answer.", orig:"", phil:"E.E. Cummings", color:"#D4537E" },
+  { jp:"人生は近くで見ると悲劇だが、遠くから見ると喜劇だ。", en:"Life is a tragedy when seen in close-up, but a comedy in long-shot.", orig:"", phil:"Charlie Chaplin", color:"#7F77DD" },
+  { jp:"言葉は思考の衣だ。", en:"Words are the clothing of thoughts.", orig:"", phil:"Jonathan Swift", color:"#1D9E75" },
+  { jp:"己を知ることが全知識の始まりだ。", en:"Knowing yourself is the beginning of all wisdom.", orig:"", phil:"Aristotle", color:"#EF9F27" },
+  { jp:"最も暗い夜でも、夜明けは来る。", en:"Even the darkest night will end and the sun will rise.", orig:"", phil:"Victor Hugo", color:"#185FA5" },
+  { jp:"思考は行動の種だ。", en:"Thought is the seed of action.", orig:"", phil:"Ralph Waldo Emerson", color:"#D85A30" },
+  { jp:"人生の意味は自ら与えるものだ。", en:"The meaning of life is what you ascribe it to be.", orig:"", phil:"Joseph Campbell", color:"#D4537E" },
+  { jp:"限界とは心の中にある幻想だ。", en:"Limits exist only in the mind.", orig:"", phil:"Epictetus", color:"#7F77DD" },
+  { jp:"沈黙は真実の言語だ。", en:"Silence is the language of truth.", orig:"", phil:"Martin Heidegger", color:"#1D9E75" },
+  { jp:"存在するとは、知覚されることだ。", en:"To be is to be perceived.", orig:"Esse est percipi.", phil:"George Berkeley", color:"#EF9F27" },
+  { jp:"恐怖は無知から生まれる。", en:"Fear always springs from ignorance.", orig:"", phil:"Ralph Waldo Emerson", color:"#185FA5" },
+  { jp:"自由は責任を意味する。だから多くの人は自由を恐れる。", en:"Liberty means responsibility. That is why most men dread it.", orig:"", phil:"George Bernard Shaw", color:"#D85A30" },
+  { jp:"過去は変えられない。しかし未来はまだ書かれていない。", en:"The past cannot be changed. The future is yet in your power.", orig:"", phil:"Mary Pickford", color:"#D4537E" },
+  { jp:"人生は自転車に乗るようなもの。倒れないためには動き続けなければならない。", en:"Life is like riding a bicycle. To keep your balance, you must keep moving.", orig:"", phil:"Albert Einstein", color:"#7F77DD" },
+  { jp:"偉大さとは何かを持つことではなく、何かであることだ。", en:"Greatness is not in having, but in being.", orig:"", phil:"Aristotle", color:"#1D9E75" },
+  { jp:"最高の復讐は幸福に生きることだ。", en:"The best revenge is living well.", orig:"", phil:"George Herbert", color:"#EF9F27" },
+  { jp:"行動こそが人を定義する。言葉ではない。", en:"Actions define a person, not words.", orig:"", phil:"Carl Jung", color:"#185FA5" },
+  { jp:"自分の中の嵐を静めれば、世界の嵐が見える。", en:"If you correct your mind, the rest of your life will fall into place.", orig:"", phil:"Lao Tzu", color:"#D85A30" },
+  { jp:"哲学とは死に方を学ぶことだ。", en:"Philosophy is a preparation for death.", orig:"", phil:"Plato", color:"#D4537E" },
+  { jp:"心の平和は外からは得られない。", en:"Peace comes from within. Do not seek it without.", orig:"", phil:"Buddha", color:"#7F77DD" },
+  { jp:"変化こそが唯一の永続するものだ。", en:"The only constant in life is change.", orig:"", phil:"Heraclitus", color:"#1D9E75" },
+  { jp:"知者は話す。賢者は聴く。", en:"Wise men speak because they have something to say.", orig:"", phil:"Plato", color:"#EF9F27" },
+  { jp:"真の勇気とは、敗北の中でも立ち上がることだ。", en:"It is not the absence of fear, but the courage to act despite it.", orig:"", phil:"Aristotle", color:"#185FA5" },
+  { jp:"愛さなければ生きていない。", en:"He who does not love does not know God.", orig:"", phil:"1 John 4:8", color:"#D4537E" },
+  { jp:"すべての道は自己発見に通じる。", en:"All paths lead to self-discovery.", orig:"", phil:"Carl Jung", color:"#7F77DD" },
+  { jp:"現在の瞬間だけが真実だ。", en:"The present moment is the only reality.", orig:"", phil:"Eckhart Tolle", color:"#1D9E75" },
+  { jp:"善意の行動は、他者を照らすだけでなく、自らも照らす。", en:"No act of kindness, no matter how small, is ever wasted.", orig:"", phil:"Aesop", color:"#EF9F27" },
+  { jp:"真実は単純だ。偽りが複雑にする。", en:"Truth is simple. Lies make it complicated.", orig:"", phil:"Confucius", color:"#185FA5" },
+  { jp:"苦しみは人を強くする。または壊す。しかし選ぶのは自分だ。", en:"Pain is inevitable. Suffering is optional.", orig:"", phil:"Haruki Murakami", color:"#D85A30" },
+  { jp:"疑問を持つ者こそが前進する。", en:"He who questions, progresses.", orig:"", phil:"Descartes", color:"#7F77DD" },
+  { jp:"孤独の中に自己を見出す。", en:"In solitude, find yourself.", orig:"", phil:"Blaise Pascal", color:"#1D9E75" },
+  { jp:"思考は現実を創る。", en:"Thought creates reality.", orig:"", phil:"William James", color:"#EF9F27" },
+];
+
+// 残りの名言（day 65〜365）を追加
+const moreQuotes = [
+  { jp:"何もしないことは、何かをすることだ。", en:"Inaction is also an action.", orig:"", phil:"Jean-Paul Sartre", color:"#1D9E75" },
+  { jp:"過去に縛られるな。未来に怯えるな。今を生きろ。", en:"Do not dwell in the past, do not dream of the future, concentrate the mind on the present moment.", orig:"", phil:"Buddha", color:"#EF9F27" },
+  { jp:"才能は環境によって花開く。", en:"Talent without opportunity remains dormant.", orig:"", phil:"Seneca", color:"#185FA5" },
+  { jp:"人は自分の限界を信じる時にのみ、限界を持つ。", en:"The only limits you have are the limits you believe.", orig:"", phil:"Wayne Dyer", color:"#D85A30" },
+  { jp:"理性は感情の奴隷だ。", en:"Reason is the slave of the passions.", orig:"Reason is, and ought only to be, the slave of the passions.", phil:"David Hume", color:"#7F77DD" },
+  { jp:"哲学とは驚きから始まる。", en:"Philosophy begins in wonder.", orig:"", phil:"Aristotle", color:"#EF9F27" },
+  { jp:"人生に意味はない。ただ、私たちが与える意味がある。", en:"Life has no meaning except the meaning we give it.", orig:"", phil:"Jean-Paul Sartre", color:"#1D9E75" },
+  { jp:"最も深い暗闇の中に、最も明るい光がある。", en:"In the depth of winter, I finally learned that within me there lay an invincible summer.", orig:"", phil:"Albert Camus", color:"#185FA5" },
+  { jp:"正義とは強者の利益だ。", en:"Justice is the advantage of the stronger.", orig:"", phil:"Thrasymachus (Plato's Republic)", color:"#D85A30" },
+  { jp:"人は自分が何であるかを知らなければ、何になれるかも知れない。", en:"Know what you are to know what you can become.", orig:"", phil:"Aristotle", color:"#D4537E" },
+  { jp:"美は見る者の目の中にある。", en:"Beauty is in the eye of the beholder.", orig:"", phil:"Margaret Wolfe Hungerford", color:"#7F77DD" },
+  { jp:"生きることは疑問を持つことだ。", en:"To live is to question.", orig:"", phil:"Albert Camus", color:"#1D9E75" },
+  { jp:"自己欺瞞こそが最大の罪だ。", en:"Self-deception is the greatest of sins.", orig:"", phil:"Dostoevsky", color:"#EF9F27" },
+  { jp:"人生は芸術作品であり、私たちは芸術家だ。", en:"Life is a work of art, and we are the artists.", orig:"", phil:"Jean-Paul Sartre", color:"#185FA5" },
+  { jp:"強者は許す。弱者は許せない。", en:"The weak can never forgive. Forgiveness is the attribute of the strong.", orig:"", phil:"Mahatma Gandhi", color:"#D85A30" },
+  { jp:"意識は存在を規定しない。存在が意識を規定する。", en:"It is not consciousness that determines life, but life that determines consciousness.", orig:"", phil:"Karl Marx", color:"#D4537E" },
+  { jp:"最も困難な勝利は自己への勝利だ。", en:"The most difficult victory is the victory over oneself.", orig:"", phil:"Aristotle", color:"#7F77DD" },
+  { jp:"無限とは可能性のことだ。", en:"The infinite is nothing more than the perception of endless possibility.", orig:"", phil:"Spinoza", color:"#1D9E75" },
+  { jp:"すべての人間は生まれながら知ることを欲する。", en:"All men by nature desire knowledge.", orig:"Πάντες ἄνθρωποι τοῦ εἰδέναι ὀρέγονται φύσει.", phil:"Aristotle", color:"#EF9F27" },
+  { jp:"希望は目覚めている者の夢だ。", en:"Hope is the dream of those who are awake.", orig:"", phil:"Aristotle", color:"#185FA5" },
+];
+
+const allQuotes = [...quotes, ...moreQuotes];
+
+// 今日の日付から名言を選ぶ
+const now = new Date();
+const start = new Date(now.getFullYear(), 0, 0);
+const diff = now - start;
+const oneDay = 1000 * 60 * 60 * 24;
+const dayOfYear = Math.floor(diff / oneDay);
+const idx = dayOfYear % allQuotes.length;
+const q = allQuotes[idx];
+
+// 背景色を設定
+document.getElementById('orb1').style.background = q.color;
+document.getElementById('orb2').style.background = q.color;
+document.getElementById('orb3').style.background = q.color;
+
+// テキストを設定
+const days = ['日','月','火','水','木','金','土'];
+document.getElementById('day-label').textContent =
+  `${now.getFullYear()}年 ${now.getMonth()+1}月${now.getDate()}日（${days[now.getDay()]}）`;
+document.getElementById('quote-jp').textContent = q.jp;
+document.getElementById('quote-en').textContent = q.en ? `"${q.en}"` : '';
+document.getElementById('quote-orig').textContent = q.orig || '';
+document.getElementById('philosopher').textContent = q.phil;
+</script>
+</body>
+</html>
